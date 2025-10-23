@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flixora — ваш личный кинотеатр</title>
+  <meta name="description" content="Flixora — персональный онлайн-кинотеатр: Новинки, Популярное, Топ.">
+  <style>
+    :root{
+      --bg:#0f1112;
+      --panel:#141414;
+      --muted:#bfc3c6;
+      --accent:#E50914;
+      --card-radius:12px;
+      --gap:16px;
+      --max-width:1200px;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,var(--bg),#0b0b0b);
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Header */
+    header{
+      position:sticky;
+      top:0;
+      z-index:40;
+      background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.0));
+      backdrop-filter: blur(6px);
+      padding:12px 20px;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      border-bottom:1px solid rgba(255,255,255,0.02);
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .logo{
+      display:inline-block;
+      width:36px;height:36px;border-radius:6px;
+      background:var(--accent);
+      box-shadow:0 2px 10px rgba(229,9,20,0.2);
+      font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;
+      font-size:18px;
+    }
+    .site-title{font-weight:700;font-size:18px;letter-spacing:.2px}
+    nav{margin-left:12px;display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 8px;border-radius:6px}
+    nav a:hover{color:#fff;background:rgba(255,255,255,0.03)}
+    .header-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+    .search{
+      background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;display:flex;gap:8px;align-items:center;
+      color:var(--muted);font-size:14px;
+    }
+    .avatar{width:36px;height:36px;border-radius:6px;background:#222;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}
+
+    /* Container */
+    .container{max-width:var(--max-width);margin:18px auto;padding:0 18px}
+
+    /* Hero */
+    .hero{
+      background:linear-gradient(90deg, rgba(0,0,0,0.48), rgba(0,0,0,0.02)), url('https://picsum.photos/1200/600?blur=2') center/cover no-repeat;
+      border-radius:12px;padding:30px;display:flex;gap:20px;align-items:flex-end;min-height:320px;margin-bottom:20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    }
+    .hero-info{max-width:55%;}
+    .hero h1{margin:0;font-size:32px;letter-spacing:.2px}
+    .hero p{color:var(--muted);margin-top:8px;line-height:1.45}
+    .hero .cta{margin-top:18px;display:flex;gap:12px}
+    .btn{
+      background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;border:0;font-weight:700;
+      box-shadow:0 6px 18px rgba(229,9,20,0.18);cursor:pointer
+    }
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff}
+
+    /* Rows / carousels */
+    .row{margin:12px 0 26px}
+    .row-title{font-size:18px;margin:8px 6px 12px}
+    .carousel{
+      display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;
+      scroll-snap-type:x mandatory;
+    }
+    .carousel::-webkit-scrollbar{height:8px}
+    .carousel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:99px}
+    .card{
+      min-width:160px;flex:0 0 auto;border-radius:var(--card-radius);overflow:hidden;position:relative;
+      background:#111;scroll-snap-align:center;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-8px);box-shadow:0 18px 60px rgba(0,0,0,0.6)}
+    .card img{width:100%;height:240px;object-fit:cover;display:block}
+    .card .meta{padding:8px 10px}
+    .card .title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card .sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+    /* Play button overlay */
+    .play-overlay{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.45));
+      opacity:0;transition:opacity .14s ease;
+    }
+    .card:hover .play-overlay{opacity:1}
+    .play-btn{
+      width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.08);
+      font-size:18px;color:#fff;
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);z-index:99;padding:20px;
+    }
+    .modal.open{display:flex}
+    .modal-content{width:100%;max-width:980px;border-radius:12px;overflow:hidden;background:#000}
+    .modal iframe{width:100%;height:540px;border:0;display:block}
+    .modal-close{position:absolute;top:18px;right:20px;color:#fff;font-weight:700;font-size:22px;background:rgba(0,0,0,0.4);padding:6px 10px;border-radius:8px;border:0;cursor:pointer}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero{flex-direction:column;min-height:280px;padding:18px}
+      .hero-info{max-width:100%}
+      .card img{height:180px}
+      .modal iframe{height:320px}
+    }
+    @media (max-width:480px){
+      .card{min-width:140px}
+      .card img{height:160px}
+      header{padding:10px}
+      .site-title{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">F</div>
+      <div>
+        <div class="site-title">Flixora</div>
+        <div style="font-size:11px;color:var(--muted)">Твой личный онлайн-кинотеатр</div>
+      </div>
+    </div>
+
+    <nav aria-label="Главное меню">
+      <a href="#">Главная</a>
+      <a href="#">Новинки</a>
+      <a href="#">Сериалы</a>
+      <a href="#">Мой список</a>
+    </nav>
+
+    <div class="header-right">
+      <div class="search">🔍 Поиск</div>
+      <div class="avatar">M</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" role="region" aria-label="Рекомендуемое">
+      <div style="flex:1" class="hero-info">
+        <h1>Смотри лучшее кино — где угодно</h1>
+        <p>Премьеры, хиты и авторские подборки. Сохраняй в «Мой список», смотри трейлеры и делай плейлисты.</p>
+        <div class="cta">
+          <button class="btn" id="playHero">▶ СМОТРЕТЬ ТРЕЙЛЕР</button>
+          <button class="btn secondary">Добавить в мой список</button>
+        </div>
+      </div>
+      <div style="flex:0 0 420px;display:flex;align-items:center;justify-content:center">
+        <!-- небольшой визуал справа (картинка) -->
+        <img src="https://picsum.photos/420/250" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.6)">
+      </div>
+    </section>
+
+    <!-- rows -->
+    <section class="row" id="row-continue">
+      <div class="row-title">Продолжить просмотр</div>
+      <div class="carousel" id="carousel-continue" aria-label="Продолжить просмотр"></div>
+    </section>
+
+    <section class="row" id="row-popular">
+      <div class="row-title">Популярное</div>
+      <div class="carousel" id="carousel-popular" aria-label="Популярное"></div>
+    </section>
+
+    <section class="row" id="row-new">
+      <div class="row-title">Новинки</div>
+      <div class="carousel" id="carousel-new" aria-label="Новинки"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal for player -->
+  <div class="modal" id="modal">
+    <div class="modal-content" role="dialog" aria-label="Видео">
+      <button class="modal-close" id="modalClose">✕</button>
+      <iframe id="player" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script>
+    // ====== Demo movie data ======
+    // Замените ссылки poster и trailer на свои. watch_link может вести на YouTube, партнёрку или платный плеер.
+    const movies = [
+      { id:1, title:'Тёмная комета', poster:'https://picsum.photos/id/1015/400/600', year:2024, genre:'Драма', description:'Эмоциональная история, которая затронет всех.', trailer:'https://www.youtube.com/embed/ysz5S6PUM-U', category:'continue' },
+      { id:2, title:'Город огней', poster:'https://picsum.photos/id/1011/400/600', year:2023, genre:'Боевик', description:'Экшен и драма в одном флаконе.', trailer:'https://www.youtube.com/embed/ScMzIvxBSi4', category:'popular' },
+      { id:3, title:'Ночная тень', poster:'https://picsum.photos/id/1003/400/600', year:2024, genre:'Триллер', description:'Напряжение от начала до конца.', trailer:'https://www.youtube.com/embed/5qap5aO4i9A', category:'new' },
+      { id:4, title:'Прыгнуть в небо', poster:'https://picsum.photos/id/1025/400/600', year:2022, genre:'Приключения', description:'Путешествие, которое изменит судьбы.', trailer:'https://www.youtube.com/embed/C0DPdy98e4c', category:'popular' },
+      { id:5, title:'Внутри памяти', poster:'https://picsum.photos/id/1005/400/600', year:2021, genre:'Фантастика', description:'Мир, где память — валюта.', trailer:'https://www.youtube.com/embed/2Vv-BfVoq4g', category:'new' },
+      { id:6, title:'Тихая гавань', poster:'https://picsum.photos/id/1018/400/600', year:2020, genre:'Драма', description:'Тёплая семейная история.', trailer:'https://www.youtube.com/embed/0zM3nApSvMg', category:'continue' }
+    ];
+
+    // ====== Helpers ======
+    function el(tag, cls){ const e = document.createElement(tag); if(cls) e.className = cls; return e }
+
+    // ====== Build carousels dynamically ======
+    function createCard(movie){
+      const card = el('div','card');
+      const img = el('img'); img.src = movie.poster; img.alt = movie.title;
+      const overlay = el('div','play-overlay');
+      const playBtn = el('div','play-btn'); playBtn.innerText = '▶';
+      overlay.appendChild(playBtn);
+      playBtn.addEventListener('click', ()=> openPlayer(movie.trailer || movie.watch_link));
+      const meta = el('div','meta');
+      const title = el('div','title'); title.innerText = movie.title;
+      const sub = el('div','sub'); sub.innerText = movie.year + ' • ' + movie.genre;
+      meta.appendChild(title); meta.appendChild(sub);
+      card.appendChild(img);
+      card.appendChild(overlay);
+      card.appendChild(meta);
+      return card;
+    }
+
+    function populate(){
+      const cContinue = document.getElementById('carousel-continue');
+      const cPopular = document.getElementById('carousel-popular');
+      const cNew = document.getElementById('carousel-new');
+      movies.forEach(m=>{
+        const card = createCard(m);
+        if(m.category==='continue') cContinue.appendChild(card);
+        if(m.category==='popular') cPopular.appendChild(card);
+        if(m.category==='new') cNew.appendChild(card);
+      });
+    }
+
+    // ====== Modal player ======
+    const modal = document.getElementById('modal');
+    const player = document.getElementById('player');
+    const modalClose = document.getElementById('modalClose');
+
+    function openPlayer(url){
+      if(!url) return alert('Видео недоступно');
+      // ensure embed URL: if user passed a watch?v= URL, convert it to embed
+      let embed = url;
+      if(/watch\\?v=/.test(url)){
+        const id = url.split('v=')[1].split('&')[0];
+        embed = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+      }
+      // allow both embed and plain youtube embed
+      player.src = embed + (embed.includes('?') ? '&autoplay=1' : '?autoplay=1');
+      modal.classList.add('open');
+    }
+    function closePlayer(){
+      player.src = '';
+      modal.classList.remove('open');
+    }
+    modalClose.addEventListener('click', closePlayer);
+    modal.addEventListener('click', (e)=>{
+      if(e.target === modal) closePlayer();
+    });
+
+    // hero play button: open first movie trailer
+    document.getElementById('playHero').addEventListener('click', ()=>{
+      const first = movies[0];
+      if(first) openPlayer(first.trailer);
+    });
+
+    // run
+    populate();
+
+    // Optional: keyboard close modal
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closePlayer() });
+
+  </script>
+</body>
+</html>
